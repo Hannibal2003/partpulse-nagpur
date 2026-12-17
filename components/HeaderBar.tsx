@@ -28,7 +28,7 @@ export function HeaderBar() {
 
   const navLinks = [
     { href: "/", label: "Control Tower", icon: Activity, prefetch: true },
-    { href: "/sos", label: "Technician SOS", icon: Siren, prefetch: false },
+    { href: "/sos", label: "Technician SOS", icon: Siren, prefetch: true },
     {
       href: "/shadow-index",
       label: "Shadow Index",

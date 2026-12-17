@@ -4,11 +4,11 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
-  ArrowRight,
   Building2,
   Clock,
   DatabaseZap,
   IndianRupee,
+  MapPin,
   Radio,
   ShieldAlert,
   Siren,
@@ -22,6 +22,7 @@ import { formatZoneLabel } from "@/lib/geo";
 export default function ControlTowerPage() {
   const { state, lanUrl, loading } = useClusterSync();
   const [selectedNodeId, setSelectedNodeId] = useState<string>("fac-hingna-02");
+  const [expandedSosId, setExpandedSosId] = useState<string | null>(null);
 
   const metrics = useMemo(() => {
     if (!state) {
@@ -191,7 +192,6 @@ export default function ControlTowerPage() {
             </div>
             <Link
               href="/sos"
-              prefetch={false}
               className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-400"
             >
               <Siren className="h-3.5 w-3.5" />
@@ -220,41 +220,95 @@ export default function ControlTowerPage() {
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5 overflow-y-auto pr-1">
-              {state.sosRequests.map((sos) => (
-                <Link
-                  key={sos.sosId}
-                  href={`/rescue/${sos.sosId}`}
-                  prefetch={false}
-                  className="block rounded-lg border border-slate-800 bg-slate-950 p-3 transition hover:border-amber-500/50"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="font-mono text-[10px] font-semibold text-amber-400">
-                        {sos.sosId} • {formatZoneLabel(sos.requesterZone)}
+            <div className="max-h-[340px] space-y-2.5 overflow-y-auto pr-1">
+              {state.sosRequests.map((sos, index) => {
+                const isExpanded =
+                  expandedSosId ? expandedSosId === sos.sosId : index === 0;
+                return (
+                  <div
+                    key={sos.sosId}
+                    onClick={() =>
+                      setExpandedSosId(isExpanded ? null : sos.sosId)
+                    }
+                    className={`cursor-pointer rounded-lg border p-3 transition ${
+                      isExpanded
+                        ? "border-amber-500/60 bg-slate-950"
+                        : "border-slate-800 bg-slate-950/70 hover:border-slate-600"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="font-mono text-[10px] font-semibold text-amber-400">
+                          {sos.sosId} • {formatZoneLabel(sos.requesterZone)}
+                        </span>
+                        <p className="text-sm font-bold text-slate-100">
+                          {sos.analysis.partName}
+                        </p>
+                        <p className="text-xs text-slate-400">
+                          {sos.requesterName} •{" "}
+                          <span className="font-mono text-slate-300">
+                            {sos.analysis.likelySku}
+                          </span>
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${
+                          sos.status === "ESCALATED_TOURNIQUET"
+                            ? "border-purple-400/50 bg-purple-500/15 text-purple-300"
+                            : sos.status === "LOCKED" || sos.status === "HANDED_OVER"
+                            ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
+                            : "border-amber-500/40 bg-amber-500/15 text-amber-300"
+                        }`}
+                      >
+                        {sos.status}
                       </span>
-                      <p className="text-sm font-bold text-slate-100">
-                        {sos.analysis.partName}
-                      </p>
-                      <p className="text-xs text-slate-400">
-                        {sos.requesterName}
-                      </p>
                     </div>
-                    <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">
-                      {sos.status}
-                    </span>
+
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3 text-amber-400" />
+                        {sos.pingTargets.length} targeted node(s)
+                      </span>
+                      <span className="font-mono text-rose-300">
+                        {formatInr(sos.analysis.estimatedHourlyDowntimeInr)}/hr
+                      </span>
+                    </div>
+
+                    {isExpanded && sos.pingTargets.length > 0 && (
+                      <div className="mt-2.5 space-y-1.5 border-t border-slate-800 pt-2.5">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          Targeted Nodes (≤5 km Ring)
+                        </p>
+                        {sos.pingTargets.map((target) => (
+                          <div
+                            key={target.nodeId}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedNodeId(target.nodeId);
+                            }}
+                            className="flex items-center justify-between rounded border border-slate-800/80 bg-slate-900/90 px-2 py-1 text-[11px] hover:border-amber-500/40"
+                          >
+                            <div className="min-w-0 pr-2">
+                              <p className="truncate font-medium text-slate-200">
+                                {target.nodeName}
+                              </p>
+                              <p className="flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
+                                <MapPin className="h-2.5 w-2.5 text-emerald-400" />
+                                <span>{target.distanceKm.toFixed(2)} km</span>
+                                <span>•</span>
+                                <span className="text-sky-300">{target.matchedSku}</span>
+                              </p>
+                            </div>
+                            <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-300">
+                              {target.response}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {sos.pingTargets.length} targets
-                    </span>
-                    <span className="flex items-center gap-1 font-semibold text-emerald-400">
-                      Inspect <ArrowRight className="h-3 w-3" />
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

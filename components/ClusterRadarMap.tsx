@@ -227,6 +227,38 @@ export function ClusterRadarMap({
               </g>
             ))}
 
+            {/* Active SOS Targeted Ping Rays */}
+            {activeSos && (() => {
+              const reqNode = nodes.find((n) => n.nodeId === activeSos.requesterNodeId);
+              if (!reqNode) return null;
+              const reqPos = projectNodePosition(reqNode);
+              return activeSos.pingTargets.map((target) => {
+                const tNode = nodes.find((n) => n.nodeId === target.nodeId);
+                if (!tNode) return null;
+                const tPos = projectNodePosition(tNode);
+                const stroke =
+                  target.response === "ACCEPTED"
+                    ? "#10b981"
+                    : target.isTourniquetTarget
+                    ? "#c084fc"
+                    : "#f59e0b";
+                return (
+                  <g key={`ray-${target.nodeId}`}>
+                    <line
+                      x1={reqPos.x}
+                      y1={reqPos.y}
+                      x2={tPos.x}
+                      y2={tPos.y}
+                      stroke={stroke}
+                      strokeWidth={target.response === "ACCEPTED" ? "2.5" : "1.8"}
+                      strokeDasharray={target.response === "ACCEPTED" ? undefined : "5 4"}
+                      opacity={target.response === "DECLINED" ? 0.25 : 0.85}
+                    />
+                  </g>
+                );
+              });
+            })()}
+
             {/* Nodes */}
             {nodes.map((node) => {
               const pos = projectNodePosition(node);
