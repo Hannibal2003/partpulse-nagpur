@@ -274,36 +274,76 @@ export default function ControlTowerPage() {
                       </span>
                     </div>
 
+                    {isExpanded && sos.lockedByNodeId && (
+                      <div className="mt-2.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 p-2 text-[11px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-emerald-300">
+                            LOCKED BY {sos.lockedByNodeName}
+                          </span>
+                          <span className="font-mono text-[10px] text-emerald-200">
+                            {sos.challan?.challanNumber}
+                          </span>
+                        </div>
+                        <div className="mt-1 flex items-center justify-between text-[10px] text-emerald-200/80">
+                          <span>
+                            Bonus +{formatInr(sos.challan?.rescueBonusInr ?? 0)} •{" "}
+                            {sos.autoRestock?.orderId}
+                          </span>
+                          <Link
+                            href={`/node/${sos.lockedByNodeId}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="font-mono font-bold text-emerald-300 underline"
+                          >
+                            Responder View
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+
                     {isExpanded && sos.pingTargets.length > 0 && (
                       <div className="mt-2.5 space-y-1.5 border-t border-slate-800 pt-2.5">
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           Targeted Nodes (≤5 km Ring)
                         </p>
-                        {sos.pingTargets.map((target) => (
-                          <div
-                            key={target.nodeId}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedNodeId(target.nodeId);
-                            }}
-                            className="flex items-center justify-between rounded border border-slate-800/80 bg-slate-900/90 px-2 py-1 text-[11px] hover:border-amber-500/40"
-                          >
-                            <div className="min-w-0 pr-2">
-                              <p className="truncate font-medium text-slate-200">
-                                {target.nodeName}
-                              </p>
-                              <p className="flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
-                                <MapPin className="h-2.5 w-2.5 text-emerald-400" />
-                                <span>{target.distanceKm.toFixed(2)} km</span>
-                                <span>•</span>
-                                <span className="text-sky-300">{target.matchedSku}</span>
-                              </p>
+                        {sos.pingTargets.map((target) => {
+                          const badgeClass =
+                            target.response === "ACCEPTED"
+                              ? "bg-emerald-500/20 text-emerald-300"
+                              : target.response === "DECLINED"
+                              ? "bg-rose-500/20 text-rose-300"
+                              : target.response === "EXPIRED"
+                              ? "bg-slate-800 text-slate-400"
+                              : "bg-amber-500/15 text-amber-300";
+                          return (
+                            <div
+                              key={target.nodeId}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedNodeId(target.nodeId);
+                              }}
+                              className="flex items-center justify-between rounded border border-slate-800/80 bg-slate-900/90 px-2 py-1 text-[11px] hover:border-amber-500/40"
+                            >
+                              <div className="min-w-0 pr-2">
+                                <p className="truncate font-medium text-slate-200">
+                                  {target.nodeName}
+                                </p>
+                                <p className="flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
+                                  <MapPin className="h-2.5 w-2.5 text-emerald-400" />
+                                  <span>{target.distanceKm.toFixed(2)} km</span>
+                                  <span>•</span>
+                                  <span className="text-sky-300">
+                                    {target.matchedSku}
+                                  </span>
+                                </p>
+                              </div>
+                              <span
+                                className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold ${badgeClass}`}
+                              >
+                                {target.response}
+                              </span>
                             </div>
-                            <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-300">
-                              {target.response}
-                            </span>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -395,7 +435,6 @@ export default function ControlTowerPage() {
                   <td className="py-2.5 text-right">
                     <Link
                       href={`/node/${node.nodeId}`}
-                      prefetch={false}
                       onClick={(e) => e.stopPropagation()}
                       className="rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-[10px] font-semibold text-amber-300 hover:border-amber-400"
                     >

@@ -130,6 +130,9 @@ export function ClusterRadarMap({
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Targeted Ping
           </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-300 ring-2 ring-emerald-400/50" /> Locked Supplier
+          </span>
         </div>
       </div>
 
@@ -227,7 +230,7 @@ export function ClusterRadarMap({
               </g>
             ))}
 
-            {/* Active SOS Targeted Ping Rays */}
+            {/* Active SOS Targeted Ping / Lock Rays */}
             {activeSos && (() => {
               const reqNode = nodes.find((n) => n.nodeId === activeSos.requesterNodeId);
               if (!reqNode) return null;
@@ -236,12 +239,14 @@ export function ClusterRadarMap({
                 const tNode = nodes.find((n) => n.nodeId === target.nodeId);
                 if (!tNode) return null;
                 const tPos = projectNodePosition(tNode);
-                const stroke =
-                  target.response === "ACCEPTED"
-                    ? "#10b981"
-                    : target.isTourniquetTarget
-                    ? "#c084fc"
-                    : "#f59e0b";
+                const isWinner =
+                  activeSos.lockedByNodeId === target.nodeId ||
+                  target.response === "ACCEPTED";
+                const stroke = isWinner
+                  ? "#10b981"
+                  : target.isTourniquetTarget
+                  ? "#c084fc"
+                  : "#f59e0b";
                 return (
                   <g key={`ray-${target.nodeId}`}>
                     <line
@@ -250,9 +255,13 @@ export function ClusterRadarMap({
                       x2={tPos.x}
                       y2={tPos.y}
                       stroke={stroke}
-                      strokeWidth={target.response === "ACCEPTED" ? "2.5" : "1.8"}
-                      strokeDasharray={target.response === "ACCEPTED" ? undefined : "5 4"}
-                      opacity={target.response === "DECLINED" ? 0.25 : 0.85}
+                      strokeWidth={isWinner ? "3" : "1.8"}
+                      strokeDasharray={isWinner ? undefined : "5 4"}
+                      opacity={
+                        target.response === "DECLINED" || target.response === "EXPIRED"
+                          ? 0.2
+                          : 0.9
+                      }
                     />
                   </g>
                 );
@@ -264,7 +273,9 @@ export function ClusterRadarMap({
               const pos = projectNodePosition(node);
               const vis = getNodeVisualState(node);
               const isSelected = node.nodeId === selectedNode?.nodeId;
+              const isLockedWinner = activeSos?.lockedByNodeId === node.nodeId;
               const isPulsing =
+                isLockedWinner ||
                 activeSos?.requesterNodeId === node.nodeId ||
                 activeSos?.pingTargets.some(
                   (t) => t.nodeId === node.nodeId && t.response === "PENDING"
@@ -286,6 +297,31 @@ export function ClusterRadarMap({
                       strokeWidth="2"
                       className="pulse-ring"
                     />
+                  )}
+                  {isLockedWinner && (
+                    <g>
+                      <rect
+                        x={pos.x - 24}
+                        y={pos.y - 28}
+                        width="48"
+                        height="14"
+                        rx="3"
+                        fill="#065f46"
+                        stroke="#10b981"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={pos.x}
+                        y={pos.y - 18}
+                        textAnchor="middle"
+                        fill="#6ee7b7"
+                        fontSize="8.5"
+                        fontFamily="monospace"
+                        fontWeight="700"
+                      >
+                        LOCKED
+                      </text>
+                    </g>
                   )}
                   {isSelected && (
                     <circle
@@ -408,7 +444,6 @@ export function ClusterRadarMap({
               <div className="pt-1">
                 <Link
                   href={`/node/${selectedNode.nodeId}`}
-                  prefetch={false}
                   className="flex w-full items-center justify-center rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/25"
                 >
                   Open Node Mobile View (/node/{selectedNode.nodeId})
