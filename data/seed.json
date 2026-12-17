@@ -1,0 +1,689 @@
+{
+  "demoConfig": {
+    "demoSpeedMode": false,
+    "normalCountdownSeconds": 420,
+    "speedCountdownSeconds": 15
+  },
+  "compatibilityGroups": [
+    {
+      "groupId": "GRP-6205-2RS",
+      "canonicalPartName": "Deep Groove Ball Bearing 6205-2RS",
+      "category": "BEARING",
+      "dimensions": "25mm ID x 52mm OD x 15mm W",
+      "unitPriceInr": 850,
+      "defaultHourlyDowntimeInr": 18500,
+      "baselineOemWaitHours": 18,
+      "equivalentSkus": [
+        { "brand": "SKF", "sku": "6205-2RS" },
+        { "brand": "FAG", "sku": "6205-2RSR" },
+        { "brand": "NBC", "sku": "6205-2RS" }
+      ]
+    },
+    {
+      "groupId": "GRP-B52-BELT",
+      "canonicalPartName": "Heavy-Duty V-Belt B52",
+      "category": "BELT",
+      "dimensions": "17mm Top Width x 1320mm Li (B-52)",
+      "unitPriceInr": 680,
+      "defaultHourlyDowntimeInr": 14000,
+      "baselineOemWaitHours": 14,
+      "equivalentSkus": [
+        { "brand": "Gates", "sku": "B52" },
+        { "brand": "Fenner", "sku": "B52" },
+        { "brand": "Pix", "sku": "B52" }
+      ]
+    },
+    {
+      "groupId": "GRP-PROX-M12",
+      "canonicalPartName": "M12 Inductive Proximity Sensor (NPN NO)",
+      "category": "SENSOR",
+      "dimensions": "M12 x 1mm Barrel, 4mm Sensing, 10-30V DC",
+      "unitPriceInr": 1450,
+      "defaultHourlyDowntimeInr": 22000,
+      "baselineOemWaitHours": 24,
+      "equivalentSkus": [
+        { "brand": "Omron", "sku": "E2E-X5ME1" },
+        { "brand": "Autonics", "sku": "PR12-4DN" },
+        { "brand": "Sick", "sku": "IME12-04BPS" }
+      ]
+    },
+    {
+      "groupId": "GRP-SOL-DSG01",
+      "canonicalPartName": "Hydraulic Solenoid Directional Valve 4/3",
+      "category": "VALVE",
+      "dimensions": "CETOP 03 / NG6 Subplate, 24V DC Coil",
+      "unitPriceInr": 4200,
+      "defaultHourlyDowntimeInr": 28000,
+      "baselineOemWaitHours": 24,
+      "equivalentSkus": [
+        { "brand": "Yuken", "sku": "DSG-01-3C2" },
+        { "brand": "Rexroth", "sku": "4WE6E" },
+        { "brand": "Polyhydron", "sku": "4WSE6" }
+      ]
+    },
+    {
+      "groupId": "GRP-SEAL-MG1",
+      "canonicalPartName": "Mechanical Pump Shaft Seal 25mm",
+      "category": "SEAL",
+      "dimensions": "25mm Shaft, SiC/Carbon/Viton",
+      "unitPriceInr": 1950,
+      "defaultHourlyDowntimeInr": 16500,
+      "baselineOemWaitHours": 20,
+      "equivalentSkus": [
+        { "brand": "Burgmann", "sku": "MG1-25" },
+        { "brand": "John Crane", "sku": "Type 21-25" },
+        { "brand": "Sealmatic", "sku": "M7N-25" }
+      ]
+    },
+    {
+      "groupId": "GRP-CONT-25A",
+      "canonicalPartName": "3-Pole Power Contactor 25A AC-3",
+      "category": "ELECTRICAL",
+      "dimensions": "25A / 11kW @ 415V, 230V Coil",
+      "unitPriceInr": 1250,
+      "defaultHourlyDowntimeInr": 19500,
+      "baselineOemWaitHours": 12,
+      "equivalentSkus": [
+        { "brand": "Schneider", "sku": "LC1D25" },
+        { "brand": "L&T", "sku": "MNX-25" },
+        { "brand": "Siemens", "sku": "3RT2026" }
+      ]
+    },
+    {
+      "groupId": "GRP-6306-2RS",
+      "canonicalPartName": "Heavy-Load Ball Bearing 6306-2RS",
+      "category": "BEARING",
+      "dimensions": "30mm ID x 72mm OD x 19mm W",
+      "unitPriceInr": 1350,
+      "defaultHourlyDowntimeInr": 21000,
+      "baselineOemWaitHours": 18,
+      "equivalentSkus": [
+        { "brand": "SKF", "sku": "6306-2RS" },
+        { "brand": "FAG", "sku": "6306-2RSR" },
+        { "brand": "NBC", "sku": "6306-2RS" }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "nodeId": "fac-hingna-01",
+      "name": "Vidarbha Precision Auto Pvt Ltd",
+      "shortCode": "VPA-H1",
+      "kind": "FACTORY",
+      "zone": "HINGNA_MIDC",
+      "plotAddress": "Plot E-42, Hingna MIDC, Nagpur 440016",
+      "lat": 21.1195,
+      "lng": 78.9785,
+      "machineDna": ["CNC Lathe", "VMC Milling"],
+      "contactPerson": "Rameshwar Kulkarni",
+      "phoneMask": "+91 98230 •••41",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "SKF 6306-2RS",
+          "groupId": "GRP-6306-2RS",
+          "partName": "Heavy-Load Ball Bearing 6306-2RS",
+          "qty": 2,
+          "binLocation": "Rack A-04"
+        },
+        {
+          "sku": "Schneider LC1D25",
+          "groupId": "GRP-CONT-25A",
+          "partName": "3-Pole Power Contactor 25A AC-3",
+          "qty": 1,
+          "binLocation": "Panel Bin P-2"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-hingna-02",
+      "name": "Nagpur Forge & Gears LLP",
+      "shortCode": "NFG-H2",
+      "kind": "FACTORY",
+      "zone": "HINGNA_MIDC",
+      "plotAddress": "Plot C-18, Hingna MIDC, Nagpur 440016",
+      "lat": 21.1242,
+      "lng": 78.9838,
+      "machineDna": ["CNC Lathe", "Hydraulic Press"],
+      "contactPerson": "Prashant Deshmukh",
+      "phoneMask": "+91 98901 •••18",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "FAG 6205-2RSR",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Deep Groove Ball Bearing 6205-2RSR",
+          "qty": 4,
+          "binLocation": "Shelf B-11"
+        },
+        {
+          "sku": "Fenner B52",
+          "groupId": "GRP-B52-BELT",
+          "partName": "Heavy-Duty V-Belt B52",
+          "qty": 3,
+          "binLocation": "Belt Hook H-3"
+        },
+        {
+          "sku": "Autonics PR12-4DN",
+          "groupId": "GRP-PROX-M12",
+          "partName": "M12 Inductive Proximity Sensor",
+          "qty": 2,
+          "binLocation": "Elec Drawer E-7"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-hingna-03",
+      "name": "Deccan Polymer Extrusions",
+      "shortCode": "DPE-H3",
+      "kind": "FACTORY",
+      "zone": "HINGNA_MIDC",
+      "plotAddress": "Plot F-11, Hingna MIDC, Nagpur 440016",
+      "lat": 21.112,
+      "lng": 78.989,
+      "machineDna": ["Injection Molder", "Industrial Chiller"],
+      "contactPerson": "Snehal Joshi",
+      "phoneMask": "+91 94221 •••72",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "NBC 6205-2RS",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Deep Groove Ball Bearing 6205-2RS",
+          "qty": 3,
+          "binLocation": "Cupboard C-2"
+        },
+        {
+          "sku": "Sick IME12-04BPS",
+          "groupId": "GRP-PROX-M12",
+          "partName": "M12 Inductive Proximity Sensor",
+          "qty": 2,
+          "binLocation": "PLC Box 1"
+        },
+        {
+          "sku": "Burgmann MG1-25",
+          "groupId": "GRP-SEAL-MG1",
+          "partName": "Mechanical Pump Shaft Seal 25mm",
+          "qty": 2,
+          "binLocation": "Chiller Bay S-1"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-hingna-04",
+      "name": "Satpura Pressings & Stampings",
+      "shortCode": "SPS-H4",
+      "kind": "FACTORY",
+      "zone": "HINGNA_MIDC",
+      "plotAddress": "Plot B-07, Hingna MIDC, Nagpur 440016",
+      "lat": 21.131,
+      "lng": 78.972,
+      "machineDna": ["Hydraulic Press", "Power Press"],
+      "contactPerson": "Vilas Gadkari",
+      "phoneMask": "+91 97650 •••09",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "Gates B52",
+          "groupId": "GRP-B52-BELT",
+          "partName": "Heavy-Duty V-Belt B52",
+          "qty": 5,
+          "binLocation": "Press Mezzanine R-5"
+        },
+        {
+          "sku": "SKF 6306-2RS",
+          "groupId": "GRP-6306-2RS",
+          "partName": "Heavy-Load Ball Bearing 6306-2RS",
+          "qty": 3,
+          "binLocation": "Tool Crib T-8"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-hingna-05",
+      "name": "Orange City Pneumatics Works",
+      "shortCode": "OCP-H5",
+      "kind": "FACTORY",
+      "zone": "HINGNA_MIDC",
+      "plotAddress": "Plot A-29, Hingna MIDC, Nagpur 440016",
+      "lat": 21.1065,
+      "lng": 78.9675,
+      "machineDna": ["50HP Compressor", "Conveyor Drive"],
+      "contactPerson": "Aniket Patwardhan",
+      "phoneMask": "+91 98224 •••53",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "SKF 6205-2RS",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Deep Groove Ball Bearing 6205-2RS",
+          "qty": 2,
+          "binLocation": "Compressor Bay K-1"
+        },
+        {
+          "sku": "Pix B52",
+          "groupId": "GRP-B52-BELT",
+          "partName": "Heavy-Duty V-Belt B52",
+          "qty": 4,
+          "binLocation": "Belt Rack B-1"
+        },
+        {
+          "sku": "L&T MNX-25",
+          "groupId": "GRP-CONT-25A",
+          "partName": "3-Pole Power Contactor 25A AC-3",
+          "qty": 2,
+          "binLocation": "Starter Panel S-4"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-butibori-01",
+      "name": "Butibori Agro-Tech Castings",
+      "shortCode": "BAC-B1",
+      "kind": "FACTORY",
+      "zone": "BUTIBORI_MIDC",
+      "plotAddress": "Plot K-14, Butibori MIDC, Nagpur 441122",
+      "lat": 20.9315,
+      "lng": 78.948,
+      "machineDna": ["50HP Compressor", "Hydraulic Press"],
+      "contactPerson": "Nitin Bawankar",
+      "phoneMask": "+91 94236 •••84",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "Yuken DSG-01-3C2",
+          "groupId": "GRP-SOL-DSG01",
+          "partName": "Hydraulic Solenoid Directional Valve 4/3",
+          "qty": 2,
+          "binLocation": "Hydraulics Locker H-2"
+        },
+        {
+          "sku": "Fenner B52",
+          "groupId": "GRP-B52-BELT",
+          "partName": "Heavy-Duty V-Belt B52",
+          "qty": 4,
+          "binLocation": "Bay 3 Shelf"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-butibori-02",
+      "name": "Mahalaxmi Fasteners & Dies",
+      "shortCode": "MFD-B2",
+      "kind": "FACTORY",
+      "zone": "BUTIBORI_MIDC",
+      "plotAddress": "Plot M-22, Butibori MIDC, Nagpur 441122",
+      "lat": 20.9378,
+      "lng": 78.9542,
+      "machineDna": ["CNC Lathe", "Power Press"],
+      "contactPerson": "Deepak Bhosale",
+      "phoneMask": "+91 98500 •••62",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "SKF 6205-2RS",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Deep Groove Ball Bearing 6205-2RS",
+          "qty": 5,
+          "binLocation": "Die Store D-6"
+        },
+        {
+          "sku": "Autonics PR12-4DN",
+          "groupId": "GRP-PROX-M12",
+          "partName": "M12 Inductive Proximity Sensor",
+          "qty": 3,
+          "binLocation": "Automation Bin A-3"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-butibori-03",
+      "name": "Wardha Valley Spinning Spares",
+      "shortCode": "WVS-B3",
+      "kind": "FACTORY",
+      "zone": "BUTIBORI_MIDC",
+      "plotAddress": "Plot H-05, Butibori MIDC, Nagpur 441122",
+      "lat": 20.9255,
+      "lng": 78.9595,
+      "machineDna": ["Conveyor Drive", "50HP Compressor"],
+      "contactPerson": "Sujata Meshram",
+      "phoneMask": "+91 93701 •••15",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "Gates B52",
+          "groupId": "GRP-B52-BELT",
+          "partName": "Heavy-Duty V-Belt B52",
+          "qty": 6,
+          "binLocation": "Drive Rack R-1"
+        },
+        {
+          "sku": "NBC 6306-2RS",
+          "groupId": "GRP-6306-2RS",
+          "partName": "Heavy-Load Ball Bearing 6306-2RS",
+          "qty": 4,
+          "binLocation": "Bearing Vault 2"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-butibori-04",
+      "name": "Central India Thermo-Plast",
+      "shortCode": "CIT-B4",
+      "kind": "FACTORY",
+      "zone": "BUTIBORI_MIDC",
+      "plotAddress": "Plot J-31, Butibori MIDC, Nagpur 441122",
+      "lat": 20.941,
+      "lng": 78.9405,
+      "machineDna": ["Injection Molder", "Industrial Chiller"],
+      "contactPerson": "Kiran Chavan",
+      "phoneMask": "+91 99220 •••37",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "John Crane Type 21-25",
+          "groupId": "GRP-SEAL-MG1",
+          "partName": "Mechanical Pump Shaft Seal 25mm",
+          "qty": 2,
+          "binLocation": "Cooling Room C-4"
+        },
+        {
+          "sku": "Siemens 3RT2026",
+          "groupId": "GRP-CONT-25A",
+          "partName": "3-Pole Power Contactor 25A AC-3",
+          "qty": 3,
+          "binLocation": "MCC Cabinet 2"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-mihan-01",
+      "name": "MIHAN Aero Components Mfg",
+      "shortCode": "MAC-M1",
+      "kind": "FACTORY",
+      "zone": "MIHAN",
+      "plotAddress": "Sector 4, MIHAN SEZ, Nagpur 441108",
+      "lat": 21.052,
+      "lng": 79.041,
+      "machineDna": ["VMC Milling", "CNC Lathe"],
+      "contactPerson": "Ashish Wadhwani",
+      "phoneMask": "+91 98233 •••91",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "FAG 6205-2RSR",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Deep Groove Ball Bearing 6205-2RSR",
+          "qty": 4,
+          "binLocation": "Precision Crib P-4"
+        },
+        {
+          "sku": "Omron E2E-X5ME1",
+          "groupId": "GRP-PROX-M12",
+          "partName": "M12 Inductive Proximity Sensor",
+          "qty": 3,
+          "binLocation": "CNC Spares K-9"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-mihan-02",
+      "name": "Vidarbha Cold-Chain Packaging",
+      "shortCode": "VCP-M2",
+      "kind": "FACTORY",
+      "zone": "MIHAN",
+      "plotAddress": "Plot S-12, MIHAN Logistics Park, Nagpur 441108",
+      "lat": 21.0465,
+      "lng": 79.0495,
+      "machineDna": ["Industrial Chiller", "Conveyor Drive"],
+      "contactPerson": "Meenakshi Raut",
+      "phoneMask": "+91 94228 •••44",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "Burgmann MG1-25",
+          "groupId": "GRP-SEAL-MG1",
+          "partName": "Mechanical Pump Shaft Seal 25mm",
+          "qty": 3,
+          "binLocation": "Chiller Bay M-2"
+        },
+        {
+          "sku": "Gates B52",
+          "groupId": "GRP-B52-BELT",
+          "partName": "Heavy-Duty V-Belt B52",
+          "qty": 3,
+          "binLocation": "Line 2 Rack"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "fac-mihan-03",
+      "name": "Gondwana Precision Hydraulics",
+      "shortCode": "GPH-M3",
+      "kind": "FACTORY",
+      "zone": "MIHAN",
+      "plotAddress": "Plot D-08, MIHAN Industrial Zone, Nagpur 441108",
+      "lat": 21.059,
+      "lng": 79.0355,
+      "machineDna": ["Hydraulic Press", "Injection Molder"],
+      "contactPerson": "Siddharth Borkar",
+      "phoneMask": "+91 98909 •••28",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "Rexroth 4WE6E",
+          "groupId": "GRP-SOL-DSG01",
+          "partName": "Hydraulic Solenoid Directional Valve 4/3",
+          "qty": 2,
+          "binLocation": "Valve Rack V-3"
+        },
+        {
+          "sku": "FAG 6306-2RSR",
+          "groupId": "GRP-6306-2RS",
+          "partName": "Heavy-Load Ball Bearing 6306-2RSR",
+          "qty": 2,
+          "binLocation": "Main Store M-5"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "dlr-hingna-01",
+      "name": "Mahavir Bearing & Mill Store",
+      "shortCode": "MBM-D1",
+      "kind": "DEALER",
+      "zone": "HINGNA_MIDC",
+      "plotAddress": "Shop 14, Hingna T-Point Hardware Market, Nagpur",
+      "lat": 21.1265,
+      "lng": 78.9925,
+      "machineDna": ["Multi-Brand Bearing & Seal Stock"],
+      "contactPerson": "Harish Agrawal",
+      "phoneMask": "+91 98231 •••05",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "SKF 6205-2RS",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Deep Groove Ball Bearing 6205-2RS",
+          "qty": 14,
+          "binLocation": "Counter Bay 1"
+        },
+        {
+          "sku": "Gates B52",
+          "groupId": "GRP-B52-BELT",
+          "partName": "Heavy-Duty V-Belt B52",
+          "qty": 10,
+          "binLocation": "Mezzanine Wall"
+        },
+        {
+          "sku": "Omron E2E-X5ME1",
+          "groupId": "GRP-PROX-M12",
+          "partName": "M12 Inductive Proximity Sensor",
+          "qty": 6,
+          "binLocation": "Sensor Case 2"
+        },
+        {
+          "sku": "Burgmann MG1-25",
+          "groupId": "GRP-SEAL-MG1",
+          "partName": "Mechanical Pump Shaft Seal 25mm",
+          "qty": 5,
+          "binLocation": "Seal Drawer 4"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "dlr-butibori-01",
+      "name": "Shree Ganesh Industrial Hardware",
+      "shortCode": "SGH-D2",
+      "kind": "DEALER",
+      "zone": "BUTIBORI_MIDC",
+      "plotAddress": "Five-Star Chowk Commercial Complex, Butibori",
+      "lat": 20.9345,
+      "lng": 78.961,
+      "machineDna": ["Multi-Brand Bearing & Seal Stock"],
+      "contactPerson": "Mahesh Tiwari",
+      "phoneMask": "+91 94225 •••77",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "NBC 6205-2RS",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Deep Groove Ball Bearing 6205-2RS",
+          "qty": 12,
+          "binLocation": "Aisle 2"
+        },
+        {
+          "sku": "Polyhydron 4WSE6",
+          "groupId": "GRP-SOL-DSG01",
+          "partName": "Hydraulic Solenoid Directional Valve 4/3",
+          "qty": 3,
+          "binLocation": "Hydraulics Counter"
+        },
+        {
+          "sku": "L&T MNX-25",
+          "groupId": "GRP-CONT-25A",
+          "partName": "3-Pole Power Contactor 25A AC-3",
+          "qty": 8,
+          "binLocation": "Switchgear Shelf"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "dlr-mihan-01",
+      "name": "Nagpur Metro Bearing & Valve Hub",
+      "shortCode": "NMB-D3",
+      "kind": "DEALER",
+      "zone": "MIHAN",
+      "plotAddress": "Wardha Road Trade Arcade, MIHAN Gate, Nagpur",
+      "lat": 21.055,
+      "lng": 79.051,
+      "machineDna": ["Multi-Brand Bearing & Seal Stock"],
+      "contactPerson": "Sandeep Khandelwal",
+      "phoneMask": "+91 98237 •••66",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "SKF 6205-2RS",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Deep Groove Ball Bearing 6205-2RS",
+          "qty": 9,
+          "binLocation": "Front Rack"
+        },
+        {
+          "sku": "Autonics PR12-4DN",
+          "groupId": "GRP-PROX-M12",
+          "partName": "M12 Inductive Proximity Sensor",
+          "qty": 5,
+          "binLocation": "Electronics Rack"
+        },
+        {
+          "sku": "Yuken DSG-01-3C2",
+          "groupId": "GRP-SOL-DSG01",
+          "partName": "Hydraulic Solenoid Directional Valve 4/3",
+          "qty": 2,
+          "binLocation": "Valve Vault"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "rep-hingna-01",
+      "name": "Kisan Lathe & Motor Rewind Works",
+      "shortCode": "KLM-R1",
+      "kind": "REPAIR_SHOP",
+      "zone": "HINGNA_MIDC",
+      "plotAddress": "Gala 6, Hingna-Wadi Link Road, Nagpur",
+      "lat": 21.1288,
+      "lng": 78.9882,
+      "machineDna": ["Emergency Machining & Rewind"],
+      "contactPerson": "Umesh Vishwakarma",
+      "phoneMask": "+91 93731 •••21",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "TESTED-DONOR-SPINDLE-6205",
+          "groupId": "GRP-6205-2RS",
+          "partName": "Reconditioned Tested Donor Assembly",
+          "qty": 2,
+          "binLocation": "Tourniquet Bench 1"
+        }
+      ],
+      "shadowInventory": []
+    },
+    {
+      "nodeId": "rep-butibori-01",
+      "name": "Vikas Emergency Hydraulic & Seal Lab",
+      "shortCode": "VEH-R2",
+      "kind": "REPAIR_SHOP",
+      "zone": "BUTIBORI_MIDC",
+      "plotAddress": "Service Lane 3, Butibori Industrial Area, Nagpur",
+      "lat": 20.939,
+      "lng": 78.952,
+      "machineDna": ["Emergency Machining & Rewind"],
+      "contactPerson": "Rajendra Sonkusare",
+      "phoneMask": "+91 94231 •••89",
+      "online": true,
+      "priorityShieldUntil": null,
+      "publicInventory": [
+        {
+          "sku": "TESTED-DONOR-VALVE-NG6",
+          "groupId": "GRP-SOL-DSG01",
+          "partName": "Bench-Tested Temporary Donor Valve/Seal",
+          "qty": 2,
+          "binLocation": "Test Rig 2"
+        }
+      ],
+      "shadowInventory": []
+    }
+  ],
+  "sosRequests": []
+}
