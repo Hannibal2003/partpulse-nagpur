@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
+  ArrowRight,
   Building2,
   Clock,
   DatabaseZap,
@@ -68,7 +69,10 @@ export default function ControlTowerPage() {
         createdAtIso: sos.createdAt,
         baselineOemWaitHours: group?.baselineOemWaitHours ?? 18,
         hourlyDowntimeInr: sos.analysis.estimatedHourlyDowntimeInr,
-        handoverAtIso: sos.challan?.otpVerifiedAt ?? sos.lockedAt,
+        handoverAtIso:
+          sos.status === "HANDED_OVER"
+            ? sos.challan?.otpVerifiedAt ?? sos.updatedAt
+            : null,
       });
       return sum + calc.downtimeSavedInr;
     }, 0);
@@ -272,6 +276,17 @@ export default function ControlTowerPage() {
                       <span className="font-mono text-rose-300">
                         {formatInr(sos.analysis.estimatedHourlyDowntimeInr)}/hr
                       </span>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between border-t border-slate-800/70 pt-2">
+                      <Link
+                        href={`/rescue/${sos.sosId}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-300 transition hover:bg-amber-500/25"
+                      >
+                        <span>Open Rescue Command (/rescue/{sos.sosId})</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
                     </div>
 
                     {isExpanded && sos.lockedByNodeId && (

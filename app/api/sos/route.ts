@@ -4,7 +4,8 @@ import {
   buildTourniquetTargets,
   matchTop5NearbyNodes,
 } from "@/lib/matcher";
-import { mutateDb, readDb } from "@/lib/store";
+import { mutateDb } from "@/lib/store";
+import { evaluateTourniquetEscalations } from "@/lib/tourniquet";
 import type {
   PartAnalysisResult,
   SosRequest,
@@ -15,7 +16,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const state = await readDb();
+  const state = await evaluateTourniquetEscalations();
   return NextResponse.json({
     sosRequests: state.sosRequests,
   });

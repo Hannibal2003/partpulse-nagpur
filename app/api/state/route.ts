@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { getLanBaseUrl } from "@/lib/network";
-import { readDb, sanitizeStateForBroadcast } from "@/lib/store";
+import { evaluateTourniquetEscalations } from "@/lib/tourniquet";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const raw = await readDb();
+  const state = await evaluateTourniquetEscalations();
   return NextResponse.json({
-    state: sanitizeStateForBroadcast(raw),
+    state,
     lanUrl: getLanBaseUrl(),
   });
 }

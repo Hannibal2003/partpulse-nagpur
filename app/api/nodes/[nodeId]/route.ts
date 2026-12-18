@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLanBaseUrl } from "@/lib/network";
-import { readDb, sanitizeStateForBroadcast } from "@/lib/store";
+import { evaluateTourniquetEscalations } from "@/lib/tourniquet";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,8 +10,7 @@ export async function GET(
   context: { params: Promise<{ nodeId: string }> }
 ) {
   const { nodeId } = await context.params;
-  const rawState = await readDb();
-  const state = sanitizeStateForBroadcast(rawState);
+  const state = await evaluateTourniquetEscalations();
 
   const node = state.nodes.find((n) => n.nodeId === nodeId);
   if (!node) {

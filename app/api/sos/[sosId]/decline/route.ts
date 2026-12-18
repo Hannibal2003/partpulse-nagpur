@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { StoreHttpError } from "@/lib/errors";
 import { mutateDb } from "@/lib/store";
+import { escalateSosInDraft } from "@/lib/tourniquet";
 import type { SosRequest } from "@/types/partpulse";
 
 export const runtime = "nodejs";
@@ -47,7 +48,11 @@ export async function POST(
           sos.updatedAt = nowIso;
         }
 
-        return { sos, escalated: false };
+        const { escalatedIds } = escalateSosInDraft(draft, Date.now());
+        return {
+          sos,
+          escalated: escalatedIds.includes(sosId),
+        };
       }
     );
 

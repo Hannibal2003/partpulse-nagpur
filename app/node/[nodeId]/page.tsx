@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowRight,
   Camera,
   CheckCircle2,
   Factory,
@@ -16,6 +17,7 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
+  Truck,
   Wrench,
   XCircle,
 } from "lucide-react";
@@ -193,6 +195,32 @@ export default function NodeMobilePage() {
       await Promise.all([fetchNodeData(), refreshState()]);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Decline failed");
+    } finally {
+      setSubmittingSosId(null);
+    }
+  };
+
+  const handleDispatchRunner = async (sosId: string) => {
+    setActionError(null);
+    setSubmittingSosId(sosId);
+    try {
+      const res = await fetch(
+        `/api/sos/${encodeURIComponent(sosId)}/dispatch`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nodeId }),
+        }
+      );
+      if (!res.ok) {
+        const json = (await res.json()) as { error?: string };
+        throw new Error(json.error || "Could not dispatch runner");
+      }
+      await Promise.all([fetchNodeData(), refreshState()]);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Runner dispatch failed"
+      );
     } finally {
       setSubmittingSosId(null);
     }
@@ -540,6 +568,44 @@ export default function NodeMobilePage() {
               <span>{sos.autoRestock.etaLabel}</span>
             </div>
           )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            {sos.status === "LOCKED" ? (
+              <button
+                type="button"
+                disabled={submittingSosId === sos.sosId}
+                onClick={() => void handleDispatchRunner(sos.sosId)}
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-400 cursor-pointer disabled:opacity-60"
+              >
+                {submittingSosId === sos.sosId ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Dispatching...</span>
+                  </>
+                ) : (
+                  <>
+                    <Truck className="h-4 w-4" />
+                    <span>Dispatch Runner</span>
+                  </>
+                )}
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-mono text-[11px] font-bold text-emerald-300">
+                <Truck className="h-3.5 w-3.5" />
+                {sos.status === "HANDED_OVER"
+                  ? "HANDED OVER • LINE RESTORED"
+                  : "RUNNER EN ROUTE TO GATE"}
+              </span>
+            )}
+
+            <Link
+              href={`/rescue/${sos.sosId}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-amber-300 transition hover:border-amber-400"
+            >
+              <span>Open Rescue Command</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </section>
       ))}
 

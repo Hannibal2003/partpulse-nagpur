@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { subscribeClusterEvents } from "@/lib/events";
 import { getLanBaseUrl } from "@/lib/network";
-import { readDb, sanitizeStateForBroadcast } from "@/lib/store";
+import { evaluateTourniquetEscalations } from "@/lib/tourniquet";
 import type { ClusterSsePayload } from "@/types/partpulse";
 
 export const runtime = "nodejs";
@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let closed = false;
+      let latestVersion = 1;
 
       const send = (payload: ClusterSsePayload) => {
         if (closed) return;
@@ -28,7 +29,8 @@ export async function GET(request: NextRequest) {
         }
       };
 
-      const initialState = sanitizeStateForBroadcast(await readDb());
+      const initialState = await evaluateTourniquetEscalations();
+      latestVersion = initialState.version;
       send({
         type: "STATE_SYNC",
         version: initialState.version,
@@ -38,13 +40,19 @@ export async function GET(request: NextRequest) {
       });
 
       const unsubscribe = subscribeClusterEvents((payload) => {
+        latestVersion = payload.version;
         send(payload);
       });
+
+      // Evaluate Tourniquet deadlines every 1s while clients listen so 15s demo auto-escalates cleanly
+      const tourniquetTick = setInterval(() => {
+        void evaluateTourniquetEscalations().catch(() => undefined);
+      }, 1000);
 
       const heartbeat = setInterval(() => {
         send({
           type: "HEARTBEAT",
-          version: initialState.version,
+          version: latestVersion,
           timestamp: new Date().toISOString(),
         });
       }, 15_000);
@@ -52,6 +60,7 @@ export async function GET(request: NextRequest) {
       const cleanup = () => {
         if (closed) return;
         closed = true;
+        clearInterval(tourniquetTick);
         clearInterval(heartbeat);
         unsubscribe();
         try {
