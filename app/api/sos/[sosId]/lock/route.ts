@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { decryptShadowPayload, encryptShadowPayload } from "@/lib/crypto";
 import { StoreHttpError } from "@/lib/errors";
 import {
   computeRescueBonusInr,
@@ -106,12 +107,23 @@ export async function POST(
       ).toISOString();
       lenderNode.priorityShieldUntil = shieldExpiry;
 
-      // Decrement public stock if matched there
+      // Decrement public stock or re-encrypt decremented Shadow Index stock
       const stockItem = lenderNode.publicInventory.find(
         (item) => item.sku === target.matchedSku && item.qty > 0
       );
       if (stockItem) {
         stockItem.qty -= 1;
+      } else if (target.matchSource === "SHADOW_INDEX") {
+        for (const shadow of lenderNode.shadowInventory) {
+          const payload = decryptShadowPayload(shadow.encryptedPayload);
+          if (payload && payload.sku === target.matchedSku && payload.qty > 0) {
+            shadow.encryptedPayload = encryptShadowPayload({
+              ...payload,
+              qty: payload.qty - 1,
+            });
+            break;
+          }
+        }
       }
 
       const isTourniquetDonor =

@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Camera, CheckCircle2, Coins, ImageIcon, Sparkles, Upload } from "lucide-react";
+import { Camera, CheckCircle2, Coins, ImageIcon, Sparkles, Upload, X } from "lucide-react";
 
 interface CoinScaleCameraProps {
   photoUrl: string;
   coinScaleUsed: boolean;
   onToggleCoinScale: (used: boolean) => void;
   onPhotoReady: (result: { photoUrl: string; imageDataUrl?: string; sampleHint?: string }) => void;
+  onClearPhoto?: () => void;
 }
 
 const SAMPLE_BEARING_URL = "/samples/broken-bearing-6205.png";
@@ -49,6 +50,7 @@ export function CoinScaleCamera({
   coinScaleUsed,
   onToggleCoinScale,
   onPhotoReady,
+  onClearPhoto,
 }: CoinScaleCameraProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -174,10 +176,22 @@ export function CoinScaleCamera({
         )}
 
         {photoUrl && (
-          <div className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-slate-950/90 px-2 py-1 font-mono text-[10px] font-semibold text-emerald-300">
-            <CheckCircle2 className="h-3 w-3" />
-            IMAGE READY
-          </div>
+          <>
+            <div className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-slate-950/90 px-2 py-1 font-mono text-[10px] font-semibold text-emerald-300">
+              <CheckCircle2 className="h-3 w-3" />
+              IMAGE READY
+            </div>
+            {onClearPhoto && (
+              <button
+                type="button"
+                onClick={onClearPhoto}
+                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-950/90 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:border-rose-400 hover:text-rose-300 cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+                Clear
+              </button>
+            )}
+          </>
         )}
       </div>
 

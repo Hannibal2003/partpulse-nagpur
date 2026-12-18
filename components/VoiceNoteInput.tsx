@@ -6,6 +6,7 @@ import { Languages, Mic, MicOff } from "lucide-react";
 interface VoiceNoteInputProps {
   value: string;
   onChange: (value: string) => void;
+  onSelectPreset?: (preset: { text: string; isBearing: boolean }) => void;
 }
 
 type SpeechLang = "mr-IN" | "hi-IN" | "en-IN";
@@ -21,30 +22,43 @@ interface BrowserSpeechRecognition {
   stop: () => void;
 }
 
-const QUICK_CHIPS: Array<{ label: string; lang: string; text: string }> = [
+const QUICK_CHIPS: Array<{
+  label: string;
+  lang: string;
+  text: string;
+  isBearing: boolean;
+}> = [
   {
     label: "MR: CNC 6205 Bearing",
     lang: "Marathi",
     text: "CNC spindle bearing 6205 tutla aahe, machine band aahe",
+    isBearing: true,
   },
   {
     label: "HI: Compressor Gates B52 Belt",
     lang: "Hindi",
     text: "50HP compressor ka Gates B52 V-belt toot gaya hai",
+    isBearing: false,
   },
   {
     label: "EN: Omron M12 Prox Sensor",
     lang: "English",
     text: "Omron E2E-X5ME1 proximity sensor failed on CNC turret",
+    isBearing: false,
   },
   {
     label: "0-Match Test: Yuken Valve",
     lang: "Tourniquet",
     text: "Yuken DSG-01-3C2 hydraulic solenoid valve jammed on press",
+    isBearing: false,
   },
 ];
 
-export function VoiceNoteInput({ value, onChange }: VoiceNoteInputProps) {
+export function VoiceNoteInput({
+  value,
+  onChange,
+  onSelectPreset,
+}: VoiceNoteInputProps) {
   const [lang, setLang] = useState<SpeechLang>("mr-IN");
   const [listening, setListening] = useState(false);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
@@ -206,7 +220,13 @@ export function VoiceNoteInput({ value, onChange }: VoiceNoteInputProps) {
               <button
                 key={chip.label}
                 type="button"
-                onClick={() => onChange(chip.text)}
+                onClick={() => {
+                  if (onSelectPreset) {
+                    onSelectPreset({ text: chip.text, isBearing: chip.isBearing });
+                  } else {
+                    onChange(chip.text);
+                  }
+                }}
                 className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-amber-400 hover:text-amber-300 cursor-pointer"
               >
                 {chip.label}

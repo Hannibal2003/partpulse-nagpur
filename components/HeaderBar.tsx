@@ -33,7 +33,7 @@ export function HeaderBar() {
       href: "/shadow-index",
       label: "Shadow Index",
       icon: DatabaseZap,
-      prefetch: false,
+      prefetch: true,
     },
   ];
 

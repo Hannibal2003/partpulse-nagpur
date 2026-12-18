@@ -33,6 +33,10 @@ body {
 }
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
   body {
     background: #ffffff !important;
     color: #0f172a !important;
@@ -43,7 +47,17 @@ body {
   .print-surface {
     background: #ffffff !important;
     color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    border-color: #94a3b8 !important;
     box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .print-surface * {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    background-color: transparent !important;
+  }
+  .print-surface img {
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
   }
 }

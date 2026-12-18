@@ -59,9 +59,9 @@ export async function POST(request: NextRequest) {
   }
 
   const brokenPartPhotoUrl =
-    typeof body.brokenPartPhotoUrl === "string" && body.brokenPartPhotoUrl.trim()
+    typeof body.brokenPartPhotoUrl === "string"
       ? body.brokenPartPhotoUrl.trim()
-      : "/samples/broken-bearing-6205.png";
+      : "";
   const coinScaleUsed = Boolean(body.coinScaleUsed);
   const voiceNoteText =
     typeof body.voiceNoteText === "string" ? body.voiceNoteText.trim() : "";

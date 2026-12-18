@@ -226,11 +226,17 @@ export default function RescueCommandPage() {
             </p>
           </div>
 
-          <img
-            src={sos.brokenPartPhotoUrl}
-            alt={sos.analysis.partName}
-            className="h-20 w-28 rounded-lg border border-slate-800 bg-slate-950 object-contain"
-          />
+          {sos.brokenPartPhotoUrl ? (
+            <img
+              src={sos.brokenPartPhotoUrl}
+              alt={sos.analysis.partName}
+              className="h-20 w-28 rounded-lg border border-slate-800 bg-slate-950 object-contain"
+            />
+          ) : (
+            <div className="flex h-20 w-28 items-center justify-center rounded-lg border border-slate-800 bg-slate-950 px-2 text-center font-mono text-[10px] text-slate-400">
+              TEXT / VOICE SOS
+            </div>
+          )}
         </div>
       </section>
 
@@ -439,9 +445,9 @@ export default function RescueCommandPage() {
 
       {/* Printable Swap Challan + OEM Auto-Restock */}
       {(sos.challan || sos.autoRestock) && (
-        <section className="grid gap-5 lg:grid-cols-12">
+        <section className="grid gap-5 lg:grid-cols-12 print:block">
           {sos.challan && (
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 print:w-full">
               <SwapChallanCard challan={sos.challan} sosId={sos.sosId} />
             </div>
           )}

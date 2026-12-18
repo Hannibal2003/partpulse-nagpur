@@ -97,6 +97,8 @@ export function sanitizeStateForBroadcast(state: DatabaseState): DatabaseState {
       ...node,
       shadowInventory: node.shadowInventory.map((entry) => ({
         ...entry,
+        groupId: null,
+        sourcePhotoUrl: undefined,
         encryptedPayload: "[AES-256-GCM-PROTECTED]",
       })),
     })),

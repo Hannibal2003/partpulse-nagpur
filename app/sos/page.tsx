@@ -51,6 +51,7 @@ export default function TechnicianSosPage() {
 
   const handleAnalyzePart = async () => {
     setErrorMsg(null);
+    setAnalysis(null);
     setCreatedSos(null);
     setAnalyzing(true);
     try {
@@ -58,8 +59,8 @@ export default function TechnicianSosPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          imageDataUrl,
-          imageUrl: photoUrl || "/samples/broken-bearing-6205.png",
+          imageDataUrl: imageDataUrl || undefined,
+          imageUrl: photoUrl || undefined,
           voiceNote: voiceNoteText,
           coinScaleUsed,
           machineTag,
@@ -89,7 +90,7 @@ export default function TechnicianSosPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           requesterNodeId,
-          brokenPartPhotoUrl: photoUrl || "/samples/broken-bearing-6205.png",
+          brokenPartPhotoUrl: photoUrl || "",
           coinScaleUsed,
           voiceNoteText,
           analysis,
@@ -207,10 +208,40 @@ export default function TechnicianSosPage() {
             setPhotoUrl(url);
             setImageDataUrl(dUrl);
             setSampleHint(hint);
+            setAnalysis(null);
+            setCreatedSos(null);
+            setErrorMsg(null);
+          }}
+          onClearPhoto={() => {
+            setPhotoUrl("");
+            setImageDataUrl(undefined);
+            setSampleHint(undefined);
+            setAnalysis(null);
+            setCreatedSos(null);
+            setErrorMsg(null);
           }}
         />
 
-        <VoiceNoteInput value={voiceNoteText} onChange={setVoiceNoteText} />
+        <VoiceNoteInput
+          value={voiceNoteText}
+          onChange={(nextValue) => {
+            setVoiceNoteText(nextValue);
+            setAnalysis(null);
+            setCreatedSos(null);
+            setErrorMsg(null);
+          }}
+          onSelectPreset={({ text, isBearing }) => {
+            setVoiceNoteText(text);
+            setAnalysis(null);
+            setCreatedSos(null);
+            setErrorMsg(null);
+            if (!isBearing && photoUrl.includes("broken-bearing-6205")) {
+              setPhotoUrl("");
+              setImageDataUrl(undefined);
+              setSampleHint(undefined);
+            }
+          }}
+        />
       </div>
 
       {/* Analyze Action */}

@@ -361,11 +361,20 @@ export default function NodeMobilePage() {
 
             <div className="grid gap-3 sm:grid-cols-12">
               <div className="sm:col-span-5 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
-                <img
-                  src={sos.brokenPartPhotoUrl}
-                  alt={`Broken ${sos.analysis.partName}`}
-                  className="h-36 w-full object-contain"
-                />
+                {sos.brokenPartPhotoUrl ? (
+                  <img
+                    src={sos.brokenPartPhotoUrl}
+                    alt={`Broken ${sos.analysis.partName}`}
+                    className="h-36 w-full object-contain"
+                  />
+                ) : (
+                  <div className="flex h-36 flex-col items-center justify-center px-3 text-center text-[11px] text-slate-400">
+                    <span className="font-mono font-bold text-amber-300">
+                      {sos.analysis.likelySku}
+                    </span>
+                    <span className="mt-1">Voice / Text SOS (no photo)</span>
+                  </div>
+                )}
               </div>
 
               <div className="sm:col-span-7 space-y-2 text-xs">
