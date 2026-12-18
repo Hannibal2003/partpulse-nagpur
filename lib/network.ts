@@ -8,10 +8,15 @@ function isPrivateIpv4(address: string): boolean {
   );
 }
 
-export function getLanBaseUrl(portOverride?: string | number): string {
+export function getPublicUrlOverride(): string {
   const envUrl = process.env.PARTPULSE_PUBLIC_URL?.trim();
-  if (envUrl) {
-    return envUrl.replace(/\/+$/, "");
+  return envUrl ? envUrl.replace(/\/+$/, "") : "";
+}
+
+export function getLanBaseUrl(portOverride?: string | number): string {
+  const publicUrl = getPublicUrlOverride();
+  if (publicUrl) {
+    return publicUrl;
   }
 
   const port = String(portOverride ?? process.env.PORT ?? "3000");

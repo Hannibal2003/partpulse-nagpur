@@ -80,8 +80,8 @@ export default function ShadowIndexPage() {
     [state]
   );
 
-  // Default to Satpura Pressings (fac-hingna-04), which does NOT publicly stock Omron/Autonics or 6205-2RS
-  const [selectedNodeId, setSelectedNodeId] = useState<string>("fac-hingna-04");
+  // Default to Orange City Pneumatics (fac-hingna-05), which has NO public M12 proximity sensor
+  const [selectedNodeId, setSelectedNodeId] = useState<string>("fac-hingna-05");
   const [photoUrl, setPhotoUrl] = useState<string>("");
   const [imageDataUrl, setImageDataUrl] = useState<string | undefined>(undefined);
   const [rawText, setRawText] = useState<string>("");

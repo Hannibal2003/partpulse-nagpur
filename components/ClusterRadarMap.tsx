@@ -18,8 +18,8 @@ const ZONE_CLUSTERS = [
     zone: "HINGNA_MIDC" as const,
     label: "Hingna MIDC",
     subtitle: "5 km Rapid Swap Ring • 5 Factories · 1 Dealer · 1 Repair Shop",
-    cx: 170,
-    cy: 125,
+    cx: 175,
+    cy: 138,
     latCenter: 21.1195,
     lngCenter: 78.981,
   },
@@ -27,8 +27,8 @@ const ZONE_CLUSTERS = [
     zone: "MIHAN" as const,
     label: "MIHAN SEZ",
     subtitle: "Aero & Cold-Chain Corridor • 3 Factories · 1 Dealer",
-    cx: 485,
-    cy: 145,
+    cx: 495,
+    cy: 140,
     latCenter: 21.053,
     lngCenter: 79.044,
   },
@@ -36,20 +36,45 @@ const ZONE_CLUSTERS = [
     zone: "BUTIBORI_MIDC" as const,
     label: "Butibori MIDC",
     subtitle: "5-Star Industrial Hub • 4 Factories · 1 Dealer · 1 Repair Shop",
-    cx: 325,
-    cy: 290,
+    cx: 335,
+    cy: 298,
     latCenter: 20.935,
     lngCenter: 78.952,
   },
 ];
 
+// Explicit collision-free coordinates per node inside each 5 km ring for 1080p projector legibility
+const NODE_RADAR_POSITIONS: Record<string, { x: number; y: number }> = {
+  "fac-hingna-04": { x: 114, y: 92 },
+  "rep-hingna-01": { x: 226, y: 82 },
+  "fac-hingna-02": { x: 178, y: 120 },
+  "fac-hingna-01": { x: 118, y: 154 },
+  "dlr-hingna-01": { x: 242, y: 144 },
+  "fac-hingna-05": { x: 148, y: 198 },
+  "fac-hingna-03": { x: 224, y: 194 },
+
+  "fac-mihan-01": { x: 460, y: 106 },
+  "fac-mihan-03": { x: 536, y: 104 },
+  "dlr-mihan-01": { x: 542, y: 168 },
+  "fac-mihan-02": { x: 458, y: 174 },
+
+  "fac-butibori-04": { x: 274, y: 264 },
+  "fac-butibori-02": { x: 342, y: 246 },
+  "rep-butibori-01": { x: 400, y: 270 },
+  "fac-butibori-01": { x: 282, y: 326 },
+  "dlr-butibori-01": { x: 396, y: 328 },
+  "fac-butibori-03": { x: 340, y: 350 },
+};
+
 function projectNodePosition(node: ClusterNode): { x: number; y: number } {
+  const fixed = NODE_RADAR_POSITIONS[node.nodeId];
+  if (fixed) return fixed;
   const cluster = ZONE_CLUSTERS.find((z) => z.zone === node.zone)!;
-  const dx = (node.lng - cluster.lngCenter) * 3200;
-  const dy = (cluster.latCenter - node.lat) * 3200;
+  const dx = (node.lng - cluster.lngCenter) * 4200;
+  const dy = (cluster.latCenter - node.lat) * 4200;
   return {
     x: Math.max(40, Math.min(620, cluster.cx + dx)),
-    y: Math.max(36, Math.min(350, cluster.cy + dy)),
+    y: Math.max(40, Math.min(365, cluster.cy + dy)),
   };
 }
 
@@ -139,7 +164,7 @@ export function ClusterRadarMap({
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="lg:col-span-8 rounded-lg border border-slate-800 bg-slate-950 p-2">
           <svg
-            viewBox="0 0 660 385"
+            viewBox="0 0 660 408"
             className="h-full w-full select-none"
             role="img"
             aria-label="Nagpur industrial cluster map"
@@ -159,40 +184,40 @@ export function ClusterRadarMap({
                 />
               </pattern>
             </defs>
-            <rect width="660" height="385" fill="url(#grid)" rx="8" />
+            <rect width="660" height="408" fill="url(#grid)" rx="8" />
 
             {/* Corridor links */}
             <line
-              x1="170"
-              y1="125"
-              x2="485"
-              y2="145"
+              x1="175"
+              y1="138"
+              x2="495"
+              y2="140"
               stroke="#1e293b"
               strokeWidth="2"
               strokeDasharray="6 5"
             />
             <line
-              x1="170"
-              y1="125"
-              x2="325"
-              y2="290"
+              x1="175"
+              y1="138"
+              x2="335"
+              y2="298"
               stroke="#1e293b"
               strokeWidth="2"
               strokeDasharray="6 5"
             />
             <line
-              x1="485"
-              y1="145"
-              x2="325"
-              y2="290"
+              x1="495"
+              y1="140"
+              x2="335"
+              y2="298"
               stroke="#1e293b"
               strokeWidth="2"
               strokeDasharray="6 5"
             />
-            <text x="305" y="122" fill="#475569" fontSize="10" fontFamily="monospace">
+            <text x="305" y="124" fill="#475569" fontSize="10" fontFamily="monospace">
               ~11 km corridor
             </text>
-            <text x="180" y="220" fill="#475569" fontSize="10" fontFamily="monospace">
+            <text x="182" y="242" fill="#475569" fontSize="10" fontFamily="monospace">
               ~20 km corridor
             </text>
 
@@ -202,7 +227,7 @@ export function ClusterRadarMap({
                 <circle
                   cx={z.cx}
                   cy={z.cy}
-                  r={88}
+                  r={92}
                   fill="rgba(15, 23, 42, 0.45)"
                   stroke="#334155"
                   strokeWidth="1.2"
@@ -211,14 +236,14 @@ export function ClusterRadarMap({
                 <circle
                   cx={z.cx}
                   cy={z.cy}
-                  r={46}
+                  r={48}
                   fill="none"
                   stroke="#1e293b"
                   strokeWidth="1"
                 />
                 <text
                   x={z.cx}
-                  y={z.cy - 96}
+                  y={z.cy - 102}
                   textAnchor="middle"
                   fill="#f59e0b"
                   fontSize="11"
@@ -302,7 +327,7 @@ export function ClusterRadarMap({
                     <g>
                       <rect
                         x={pos.x - 24}
-                        y={pos.y - 28}
+                        y={pos.y - 29}
                         width="48"
                         height="14"
                         rx="3"
@@ -312,7 +337,7 @@ export function ClusterRadarMap({
                       />
                       <text
                         x={pos.x}
-                        y={pos.y - 18}
+                        y={pos.y - 19}
                         textAnchor="middle"
                         fill="#6ee7b7"
                         fontSize="8.5"

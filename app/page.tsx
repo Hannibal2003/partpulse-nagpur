@@ -17,11 +17,15 @@ import {
 import { ClusterRadarMap } from "@/components/ClusterRadarMap";
 import { useClusterSync } from "@/components/ClusterProvider";
 import { QrLaunchpad } from "@/components/QrLaunchpad";
-import { computeDowntimeSavedInr, formatInr } from "@/lib/format";
+import {
+  computeDowntimeSavedInr,
+  formatInr,
+  getMatchSourceMeta,
+} from "@/lib/format";
 import { formatZoneLabel } from "@/lib/geo";
 
 export default function ControlTowerPage() {
-  const { state, lanUrl, loading } = useClusterSync();
+  const { state, lanUrl, publicUrl, loading } = useClusterSync();
   const [selectedNodeId, setSelectedNodeId] = useState<string>("fac-hingna-02");
   const [expandedSosId, setExpandedSosId] = useState<string | null>(null);
 
@@ -175,7 +179,7 @@ export default function ControlTowerPage() {
 
       {/* Main Radar + Live SOS Queue */}
       <section className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           <ClusterRadarMap
             nodes={state.nodes}
             sosRequests={state.sosRequests}
@@ -184,7 +188,7 @@ export default function ControlTowerPage() {
           />
         </div>
 
-        <div className="lg:col-span-4 flex flex-col rounded-xl border border-slate-800 bg-slate-900/90 p-4">
+        <div className="min-w-0 lg:col-span-4 flex flex-col rounded-xl border border-slate-800 bg-slate-900/90 p-4">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-100">
@@ -321,6 +325,7 @@ export default function ControlTowerPage() {
                           Targeted Nodes (≤5 km Ring)
                         </p>
                         {sos.pingTargets.map((target) => {
+                          const sourceMeta = getMatchSourceMeta(target.matchSource);
                           const badgeClass =
                             target.response === "ACCEPTED"
                               ? "bg-emerald-500/20 text-emerald-300"
@@ -336,18 +341,23 @@ export default function ControlTowerPage() {
                                 e.stopPropagation();
                                 setSelectedNodeId(target.nodeId);
                               }}
-                              className="flex items-center justify-between rounded border border-slate-800/80 bg-slate-900/90 px-2 py-1 text-[11px] hover:border-amber-500/40"
+                              className="flex items-center justify-between gap-2 rounded border border-slate-800/80 bg-slate-900/90 px-2 py-1.5 text-[11px] hover:border-amber-500/40"
                             >
-                              <div className="min-w-0 pr-2">
+                              <div className="min-w-0 flex-1 pr-1">
                                 <p className="truncate font-medium text-slate-200">
                                   {target.nodeName}
                                 </p>
-                                <p className="flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
+                                <p className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-slate-400">
                                   <MapPin className="h-2.5 w-2.5 text-emerald-400" />
                                   <span>{target.distanceKm.toFixed(2)} km</span>
                                   <span>•</span>
                                   <span className="text-sky-300">
                                     {target.matchedSku}
+                                  </span>
+                                  <span
+                                    className={`rounded border px-1 py-0.2 font-mono text-[8.5px] font-bold ${sourceMeta.badgeClass}`}
+                                  >
+                                    {sourceMeta.label}
                                   </span>
                                 </p>
                               </div>
@@ -373,6 +383,7 @@ export default function ControlTowerPage() {
       <section>
         <QrLaunchpad
           lanUrl={lanUrl}
+          publicUrl={publicUrl}
           nodes={state.nodes}
           selectedNodeId={selectedNodeId}
           onSelectNode={setSelectedNodeId}

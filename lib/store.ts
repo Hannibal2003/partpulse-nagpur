@@ -2,7 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import type { DatabaseState } from "@/types/partpulse";
 import { broadcastStateSync } from "@/lib/events";
-import { getLanBaseUrl } from "@/lib/network";
+import { getLanBaseUrl, getPublicUrlOverride } from "@/lib/network";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
@@ -114,35 +114,45 @@ export async function readDb(): Promise<DatabaseState> {
 export async function mutateDb<T>(
   mutator: (draft: DatabaseState) => Promise<T> | T
 ): Promise<{ state: DatabaseState; result: T }> {
+  return mutateDbIf(async (draft) => {
+    const result = await mutator(draft);
+    return { commit: true, result };
+  });
+}
+
+export async function mutateDbIf<T>(
+  mutator: (
+    draft: DatabaseState
+  ) => Promise<{ commit: boolean; result: T }> | { commit: boolean; result: T }
+): Promise<{ state: DatabaseState; result: T }> {
   return runExclusive(async () => {
     const current = await bootstrapIfMissing();
     const draft = structuredClone(current);
-    const result = await mutator(draft);
+    const { commit, result } = await mutator(draft);
+    if (!commit) {
+      return { state: sanitizeStateForBroadcast(current), result };
+    }
     draft.version = current.version + 1;
     draft.lastUpdatedAt = new Date().toISOString();
     await writeAtomicJson(DB_PATH, draft);
     const sanitized = sanitizeStateForBroadcast(draft);
-    broadcastStateSync(sanitized, getLanBaseUrl());
+    broadcastStateSync(sanitized, getLanBaseUrl(), getPublicUrlOverride());
     return { state: sanitized, result };
   });
 }
 
 export async function resetDb(preserveDemoSpeed = false): Promise<DatabaseState> {
   return runExclusive(async () => {
-    let currentDemoSpeed = false;
-    if (preserveDemoSpeed) {
-      const existing = await bootstrapIfMissing();
-      currentDemoSpeed = existing.demoConfig.demoSpeedMode;
-    }
+    const existing = await bootstrapIfMissing();
     const seeded = await loadSeedState();
     if (preserveDemoSpeed) {
-      seeded.demoConfig.demoSpeedMode = currentDemoSpeed;
+      seeded.demoConfig.demoSpeedMode = existing.demoConfig.demoSpeedMode;
     }
-    seeded.version = Date.now();
+    seeded.version = Math.max(Date.now(), existing.version + 1);
     seeded.lastUpdatedAt = new Date().toISOString();
     await writeAtomicJson(DB_PATH, seeded);
     const sanitized = sanitizeStateForBroadcast(seeded);
-    broadcastStateSync(sanitized, getLanBaseUrl());
+    broadcastStateSync(sanitized, getLanBaseUrl(), getPublicUrlOverride());
     return sanitized;
   });
 }

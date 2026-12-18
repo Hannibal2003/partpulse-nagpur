@@ -239,5 +239,6 @@ export interface ClusterSsePayload {
   version: number;
   timestamp: string;
   lanUrl?: string;
+  publicUrl?: string;
   state?: DatabaseState;
 }

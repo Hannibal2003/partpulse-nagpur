@@ -20,6 +20,7 @@ import { DowntimeCounter } from "@/components/DowntimeCounter";
 import { RescueTimeline } from "@/components/RescueTimeline";
 import { SwapChallanCard } from "@/components/SwapChallanCard";
 import { formatZoneLabel } from "@/lib/geo";
+import { getMatchSourceMeta } from "@/lib/format";
 import type { SosRequest } from "@/types/partpulse";
 
 interface SosDetailResponse {
@@ -284,41 +285,49 @@ export default function RescueCommandPage() {
             </div>
 
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {sos.pingTargets.map((target) => (
-                <Link
-                  key={target.nodeId}
-                  href={`/node/${target.nodeId}`}
-                  className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 p-3 transition hover:border-amber-400"
-                >
-                  <div className="min-w-0 pr-2">
-                    <p className="truncate text-xs font-bold text-slate-100">
-                      {target.nodeName}
-                    </p>
-                    <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
-                      <MapPin className="h-3 w-3 text-emerald-400" />
-                      <span>{target.distanceKm.toFixed(2)} km</span>
-                      <span>•</span>
-                      <span className="text-sky-300">{target.matchedSku}</span>
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <span
-                      className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                        target.response === "DECLINED"
-                          ? "bg-rose-500/20 text-rose-300"
-                          : target.response === "EXPIRED"
-                          ? "bg-slate-800 text-slate-400"
-                          : target.isTourniquetTarget
-                          ? "bg-purple-500/20 text-purple-200"
-                          : "bg-amber-500/20 text-amber-300"
-                      }`}
-                    >
-                      {target.response}
-                    </span>
-                    <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
-                  </div>
-                </Link>
-              ))}
+              {sos.pingTargets.map((target) => {
+                const sourceMeta = getMatchSourceMeta(target.matchSource);
+                return (
+                  <Link
+                    key={target.nodeId}
+                    href={`/node/${target.nodeId}`}
+                    className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 p-3 transition hover:border-amber-400"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <p className="truncate text-xs font-bold text-slate-100">
+                        {target.nodeName}
+                      </p>
+                      <p className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-slate-400">
+                        <MapPin className="h-3 w-3 shrink-0 text-emerald-400" />
+                        <span>{target.distanceKm.toFixed(2)} km</span>
+                        <span>•</span>
+                        <span className="text-sky-300">{target.matchedSku}</span>
+                      </p>
+                      <span
+                        className={`mt-1.5 inline-block rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wide ${sourceMeta.badgeClass}`}
+                      >
+                        {sourceMeta.label}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                          target.response === "DECLINED"
+                            ? "bg-rose-500/20 text-rose-300"
+                            : target.response === "EXPIRED"
+                            ? "bg-slate-800 text-slate-400"
+                            : target.isTourniquetTarget
+                            ? "bg-purple-500/20 text-purple-200"
+                            : "bg-amber-500/20 text-amber-300"
+                        }`}
+                      >
+                        {target.response}
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         )}

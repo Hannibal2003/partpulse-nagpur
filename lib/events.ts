@@ -21,12 +21,17 @@ export function subscribeClusterEvents(listener: SseListener): () => void {
   };
 }
 
-export function broadcastStateSync(state: DatabaseState, lanUrl?: string): void {
+export function broadcastStateSync(
+  state: DatabaseState,
+  lanUrl?: string,
+  publicUrl?: string
+): void {
   const payload: ClusterSsePayload = {
     type: "STATE_SYNC",
     version: state.version,
     timestamp: new Date().toISOString(),
     lanUrl,
+    publicUrl,
     state,
   };
   for (const listener of getListeners()) {

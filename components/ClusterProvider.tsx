@@ -13,6 +13,7 @@ import type { ClusterSsePayload, DatabaseState } from "@/types/partpulse";
 interface ClusterContextValue {
   state: DatabaseState | null;
   lanUrl: string;
+  publicUrl: string;
   syncStatus: "CONNECTING" | "SSE_LIVE" | "POLL_FALLBACK";
   loading: boolean;
   togglingSpeed: boolean;
@@ -27,6 +28,7 @@ const ClusterContext = createContext<ClusterContextValue | null>(null);
 export function ClusterProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<DatabaseState | null>(null);
   const [lanUrl, setLanUrl] = useState<string>("");
+  const [publicUrl, setPublicUrl] = useState<string>("");
   const [syncStatus, setSyncStatus] = useState<
     "CONNECTING" | "SSE_LIVE" | "POLL_FALLBACK"
   >("CONNECTING");
@@ -39,13 +41,20 @@ export function ClusterProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await fetch("/api/state", { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { state: DatabaseState; lanUrl: string };
+      const data = (await res.json()) as {
+        state: DatabaseState;
+        lanUrl: string;
+        publicUrl?: string;
+      };
       if (data.state) {
         lastVersionRef.current = data.state.version;
         setState(data.state);
       }
       if (data.lanUrl) {
         setLanUrl(data.lanUrl);
+      }
+      if (typeof data.publicUrl === "string") {
+        setPublicUrl(data.publicUrl);
       }
       setLoading(false);
     } catch {
@@ -85,6 +94,9 @@ export function ClusterProvider({ children }: { children: React.ReactNode }) {
           const payload = JSON.parse(event.data) as ClusterSsePayload;
           if (payload.lanUrl) {
             setLanUrl(payload.lanUrl);
+          }
+          if (typeof payload.publicUrl === "string") {
+            setPublicUrl(payload.publicUrl);
           }
           if (payload.type === "STATE_SYNC" && payload.state) {
             lastVersionRef.current = payload.state.version;
@@ -157,6 +169,7 @@ export function ClusterProvider({ children }: { children: React.ReactNode }) {
       value={{
         state,
         lanUrl,
+        publicUrl,
         syncStatus,
         loading,
         togglingSpeed,

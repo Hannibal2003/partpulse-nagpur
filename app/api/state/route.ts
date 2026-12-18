@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getLanBaseUrl } from "@/lib/network";
+import { getLanBaseUrl, getPublicUrlOverride } from "@/lib/network";
 import { evaluateTourniquetEscalations } from "@/lib/tourniquet";
 
 export const runtime = "nodejs";
@@ -10,5 +10,6 @@ export async function GET() {
   return NextResponse.json({
     state,
     lanUrl: getLanBaseUrl(),
+    publicUrl: getPublicUrlOverride(),
   });
 }

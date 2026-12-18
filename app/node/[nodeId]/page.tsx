@@ -360,7 +360,7 @@ export default function NodeMobilePage() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-12">
-              <div className="sm:col-span-5 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+              <div className="min-w-0 sm:col-span-5 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
                 {sos.brokenPartPhotoUrl ? (
                   <img
                     src={sos.brokenPartPhotoUrl}
@@ -377,11 +377,18 @@ export default function NodeMobilePage() {
                 )}
               </div>
 
-              <div className="sm:col-span-7 space-y-2 text-xs">
+              <div className="min-w-0 sm:col-span-7 space-y-2 text-xs">
                 <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5">
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">
-                    Your Matched Stock SKU
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                      Your Matched Stock SKU
+                    </p>
+                    {myPing?.matchSource === "SHADOW_INDEX" && (
+                      <span className="rounded border border-cyan-400/60 bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-cyan-300">
+                        SHADOW INDEX
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-0.5 font-mono text-sm font-bold text-emerald-300">
                     {myPing?.matchedSku ?? sos.analysis.likelySku}
                   </p>

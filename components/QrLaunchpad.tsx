@@ -7,9 +7,52 @@ import type { ClusterNode } from "@/types/partpulse";
 
 interface QrLaunchpadProps {
   lanUrl: string;
+  publicUrl?: string;
   nodes: ClusterNode[];
   selectedNodeId: string;
   onSelectNode: (nodeId: string) => void;
+}
+
+function isLoopbackHost(hostname: string): boolean {
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "::1" ||
+    hostname === "[::1]"
+  );
+}
+
+function isPrivateLanHost(hostname: string): boolean {
+  return (
+    hostname.startsWith("192.168.") ||
+    hostname.startsWith("10.") ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(hostname)
+  );
+}
+
+function resolveQrBaseUrl(lanUrl: string, publicUrl?: string): string {
+  const override = publicUrl?.trim();
+  if (override) {
+    return override.replace(/\/+$/, "");
+  }
+
+  if (typeof window !== "undefined") {
+    const { origin, hostname, protocol } = window.location;
+    // Public HTTPS or non-private web domain -> always use window.location.origin
+    if (
+      protocol === "https:" ||
+      (!isLoopbackHost(hostname) && !isPrivateLanHost(hostname))
+    ) {
+      return origin;
+    }
+    // Accessed on localhost -> prefer detected Wi-Fi LAN IPv4 so phones can scan
+    if (isLoopbackHost(hostname) && lanUrl && !lanUrl.includes("localhost") && !lanUrl.includes("127.0.0.1")) {
+      return lanUrl.replace(/\/+$/, "");
+    }
+    return origin;
+  }
+
+  return lanUrl || "http://localhost:3000";
 }
 
 interface FeaturedQrCard {
@@ -23,6 +66,7 @@ interface FeaturedQrCard {
 
 export function QrLaunchpad({
   lanUrl,
+  publicUrl,
   nodes,
   selectedNodeId,
   onSelectNode,
@@ -30,9 +74,7 @@ export function QrLaunchpad({
   const [qrDataUrls, setQrDataUrls] = useState<Record<string, string>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const baseUrl =
-    lanUrl ||
-    (typeof window !== "undefined" ? window.location.origin : "http://localhost:3000");
+  const baseUrl = resolveQrBaseUrl(lanUrl, publicUrl);
 
   const repairNode =
     nodes.find((n) => n.nodeId === "rep-hingna-01") ??
@@ -130,8 +172,8 @@ export function QrLaunchpad({
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-100">
               Judge &amp; Stage Phone QR Launchpad
             </h2>
-            <p className="text-xs text-slate-400">
-              Scan on mobile over LAN:{" "}
+            <p className="text-xs text-slate-400 break-all">
+              Mobile target URL:{" "}
               <span className="font-mono text-amber-300">{baseUrl}</span>
             </p>
           </div>

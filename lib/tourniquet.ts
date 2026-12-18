@@ -1,5 +1,5 @@
 import { buildTourniquetTargets } from "@/lib/matcher";
-import { mutateDb, readDb, sanitizeStateForBroadcast } from "@/lib/store";
+import { mutateDbIf, readDb, sanitizeStateForBroadcast } from "@/lib/store";
 import type { DatabaseState, SosRequest } from "@/types/partpulse";
 
 function shouldEscalateSos(sos: SosRequest, nowMs: number): boolean {
@@ -88,8 +88,9 @@ export async function evaluateTourniquetEscalations(): Promise<DatabaseState> {
     return sanitizeStateForBroadcast(current);
   }
 
-  const { state } = await mutateDb((draft) => {
-    return escalateSosInDraft(draft, Date.now());
+  const { state } = await mutateDbIf((draft) => {
+    const outcome = escalateSosInDraft(draft, Date.now());
+    return { commit: outcome.changed, result: outcome };
   });
 
   return state;

@@ -8,6 +8,97 @@ import type {
 } from "@/types/partpulse";
 
 const GEMINI_TIMEOUT_MS = 8000;
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+type GeminiContentPart =
+  | { text: string }
+  | { inlineData: { mimeType: string; data: string } };
+
+function getConfiguredGeminiModel(): string {
+  return process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+}
+
+function isRetryableModelError(err: unknown): boolean {
+  const errObj = err as { status?: number; message?: string };
+  const msg = (errObj?.message ?? String(err)).toLowerCase();
+  return (
+    errObj?.status === 404 ||
+    errObj?.status === 503 ||
+    msg.includes('"code":404') ||
+    msg.includes('"code":503') ||
+    msg.includes("no longer available") ||
+    msg.includes("not_found") ||
+    msg.includes("unavailable") ||
+    msg.includes("high demand")
+  );
+}
+
+async function generateGeminiJsonWithTimeout(params: {
+  apiKey: string;
+  parts: GeminiContentPart[];
+  temperature: number;
+}): Promise<{ rawText: string; modelUsed: string }> {
+  const preferredModel = getConfiguredGeminiModel();
+  const modelChain = Array.from(
+    new Set([preferredModel, DEFAULT_GEMINI_MODEL, "gemini-flash-lite-latest"])
+  );
+  const ai = new GoogleGenAI({ apiKey: params.apiKey });
+  const deadlineMs = Date.now() + GEMINI_TIMEOUT_MS;
+
+  const invokeModel = async (model: string): Promise<string> => {
+    const remainingMs = Math.max(500, deadlineMs - Date.now());
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), remainingMs);
+    try {
+      const response = await Promise.race([
+        ai.models.generateContent({
+          model,
+          contents: params.parts,
+          config: {
+            abortSignal: controller.signal,
+            responseMimeType: "application/json",
+            temperature: params.temperature,
+          },
+        }),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => {
+            reject(new Error(`Gemini request timed out after ${GEMINI_TIMEOUT_MS}ms`));
+          }, remainingMs + 50);
+        }),
+      ]);
+      const text = response.text?.trim() ?? "";
+      if (!text) {
+        throw new Error(`Empty response text from Gemini model ${model}`);
+      }
+      return text;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  let lastError: unknown;
+  for (let i = 0; i < modelChain.length; i++) {
+    const model = modelChain[i];
+    if (i > 0 && deadlineMs - Date.now() < 900) {
+      break;
+    }
+    try {
+      const rawText = await invokeModel(model);
+      return { rawText, modelUsed: model };
+    } catch (err) {
+      lastError = err;
+      const hasNext = i < modelChain.length - 1;
+      if (hasNext && isRetryableModelError(err)) {
+        console.warn(
+          `[PartPulse Gemini] Model "${model}" unavailable (404/503); trying "${modelChain[i + 1]}".`
+        );
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastError;
+}
 
 interface AnalyzePartInput {
   imageBase64?: string;
@@ -335,7 +426,7 @@ export async function analyzePartWithGemini(
   input: AnalyzePartInput
 ): Promise<PartAnalysisResult> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const model = getConfiguredGeminiModel();
   if (!apiKey) {
     return deterministicPartFallback(
       input,
@@ -360,7 +451,7 @@ export async function analyzePartWithGemini(
     hasImage
       ? "Identify the broken spare part from the attached photo (which may show an Indian ₹10 coin of 27mm diameter for scale) and the technician's Marathi/Hindi/English voice note."
       : "Identify the broken spare part from the technician's Marathi/Hindi/English note (no photo was attached; rely primarily on the explicit SKU/part words in the technician note).",
-    "Match groupId to one of the compatibilityGroups below ONLY when the part matches an equivalent SKU; otherwise set groupId to null.",
+    "Match groupId to one of the compatibilityGroups below ONLY when the technician explicitly names an equivalent SKU or exact catalog match (such as 6205, 6306, B52, Omron E2E-X5ME1, Autonics PR12-4DN, Yuken DSG-01-3C2, Burgmann MG1-25, Schneider LC1D25). If the note only describes a generic/uncatalogued item (for example 'Yuken valve' without DSG-01-3C2), set groupId to null and equivalentSkus to [].",
     `Compatibility Catalog JSON: ${JSON.stringify(catalogContext)}`,
     `Technician Note: ${JSON.stringify(input.voiceNote || "No voice note provided")}`,
     `Machine Context: ${JSON.stringify(input.machineTag || "Industrial SME Machine")}`,
@@ -383,12 +474,9 @@ export async function analyzePartWithGemini(
     }),
   ].join("\n");
 
-  const contents: Array<
-    string | { inlineData: { mimeType: string; data: string } }
-  > = [prompt];
-
+  const parts: GeminiContentPart[] = [{ text: prompt }];
   if (input.imageBase64 && input.imageMimeType) {
-    contents.push({
+    parts.push({
       inlineData: {
         mimeType: input.imageMimeType,
         data: input.imageBase64,
@@ -396,38 +484,12 @@ export async function analyzePartWithGemini(
     });
   }
 
-  const controller = new AbortController();
-  const timeoutHandle = setTimeout(() => {
-    controller.abort();
-  }, GEMINI_TIMEOUT_MS);
-
   try {
-    const ai = new GoogleGenAI({ apiKey });
-    const response = await Promise.race([
-      ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          abortSignal: controller.signal,
-          responseMimeType: "application/json",
-          temperature: 0.15,
-        },
-      }),
-      new Promise<never>((_, reject) => {
-        setTimeout(() => {
-          reject(new Error(`Gemini request timed out after ${GEMINI_TIMEOUT_MS}ms`));
-        }, GEMINI_TIMEOUT_MS + 50);
-      }),
-    ]);
-
-    const rawText = response.text;
-    if (!rawText) {
-      return deterministicPartFallback(
-        input,
-        "Gemini returned empty response text.",
-        model
-      );
-    }
+    const { rawText, modelUsed } = await generateGeminiJsonWithTimeout({
+      apiKey,
+      parts,
+      temperature: 0.15,
+    });
 
     let parsed: Partial<PartAnalysisResult>;
     try {
@@ -438,7 +500,7 @@ export async function analyzePartWithGemini(
         `Invalid JSON from Gemini: ${
           parseErr instanceof Error ? parseErr.message : String(parseErr)
         }`,
-        model
+        modelUsed
       );
     }
 
@@ -527,7 +589,7 @@ export async function analyzePartWithGemini(
           ? parsed.reasoningSummary.trim()
           : `Identified ${
               matchedGroup?.canonicalPartName ?? parsed.partName ?? "part"
-            } via Gemini (${model}).`,
+            } via Gemini (${modelUsed}).`,
       usedFallback: false,
     };
   } catch (error) {
@@ -544,8 +606,6 @@ export async function analyzePartWithGemini(
       `Gemini API error for model ${model}: ${details}`,
       model
     );
-  } finally {
-    clearTimeout(timeoutHandle);
   }
 }
 
@@ -706,7 +766,7 @@ export async function extractShadowRegisterWithGemini(
     );
   }
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const model = getConfiguredGeminiModel();
   const catalogContext = input.compatibilityGroups.map((g) => ({
     groupId: g.groupId,
     canonicalPartName: g.canonicalPartName,
@@ -736,12 +796,9 @@ export async function extractShadowRegisterWithGemini(
     }),
   ].join("\n");
 
-  const contents: Array<
-    string | { inlineData: { mimeType: string; data: string } }
-  > = [prompt];
-
+  const parts: GeminiContentPart[] = [{ text: prompt }];
   if (input.imageBase64 && input.imageMimeType) {
-    contents.push({
+    parts.push({
       inlineData: {
         mimeType: input.imageMimeType,
         data: input.imageBase64,
@@ -749,37 +806,12 @@ export async function extractShadowRegisterWithGemini(
     });
   }
 
-  const controller = new AbortController();
-  const timeoutHandle = setTimeout(() => {
-    controller.abort();
-  }, GEMINI_TIMEOUT_MS);
-
   try {
-    const ai = new GoogleGenAI({ apiKey });
-    const response = await Promise.race([
-      ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          abortSignal: controller.signal,
-          responseMimeType: "application/json",
-          temperature: 0.1,
-        },
-      }),
-      new Promise<never>((_, reject) => {
-        setTimeout(() => {
-          reject(new Error(`Gemini request timed out after ${GEMINI_TIMEOUT_MS}ms`));
-        }, GEMINI_TIMEOUT_MS + 50);
-      }),
-    ]);
-
-    const rawOutput = response.text;
-    if (!rawOutput) {
-      return deterministicShadowRegisterFallback(
-        input,
-        "Empty Gemini register extraction output."
-      );
-    }
+    const { rawText: rawOutput } = await generateGeminiJsonWithTimeout({
+      apiKey,
+      parts,
+      temperature: 0.1,
+    });
 
     const parsed = JSON.parse(stripJsonFences(rawOutput)) as {
       items?: Array<Partial<CandidateShadowItem>>;
@@ -848,7 +880,5 @@ export async function extractShadowRegisterWithGemini(
       input,
       `Gemini register extraction failed (${model}): ${message}`
     );
-  } finally {
-    clearTimeout(timeoutHandle);
   }
 }

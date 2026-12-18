@@ -1,11 +1,15 @@
 import { NextRequest } from "next/server";
 import { subscribeClusterEvents } from "@/lib/events";
-import { getLanBaseUrl } from "@/lib/network";
+import { getLanBaseUrl, getPublicUrlOverride } from "@/lib/network";
 import { evaluateTourniquetEscalations } from "@/lib/tourniquet";
 import type { ClusterSsePayload } from "@/types/partpulse";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const globalForSseTick = globalThis as unknown as {
+  __partpulseLastTourniquetTickMs?: number;
+};
 
 function formatSseMessage(payload: ClusterSsePayload): string {
   return `data: ${JSON.stringify(payload)}\n\n`;
@@ -36,6 +40,7 @@ export async function GET(request: NextRequest) {
         version: initialState.version,
         timestamp: new Date().toISOString(),
         lanUrl: getLanBaseUrl(),
+        publicUrl: getPublicUrlOverride(),
         state: initialState,
       });
 
@@ -44,8 +49,12 @@ export async function GET(request: NextRequest) {
         send(payload);
       });
 
-      // Evaluate Tourniquet deadlines every 1s while clients listen so 15s demo auto-escalates cleanly
+      // Evaluate Tourniquet deadlines once per ~900ms across all connected SSE tabs
       const tourniquetTick = setInterval(() => {
+        const now = Date.now();
+        const last = globalForSseTick.__partpulseLastTourniquetTickMs ?? 0;
+        if (now - last < 900) return;
+        globalForSseTick.__partpulseLastTourniquetTickMs = now;
         void evaluateTourniquetEscalations().catch(() => undefined);
       }, 1000);
 

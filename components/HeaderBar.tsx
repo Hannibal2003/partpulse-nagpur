@@ -61,7 +61,7 @@ export function HeaderBar() {
           </Link>
         </div>
 
-        <nav className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 p-1">
+        <nav className="flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/90 p-1">
           {navLinks.map((item) => {
             const Icon = item.icon;
             const active =
@@ -73,7 +73,7 @@ export function HeaderBar() {
                 key={item.href}
                 href={item.href}
                 prefetch={item.prefetch}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-xs font-semibold transition ${
                   active
                     ? "bg-amber-500 text-slate-950 shadow-sm"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -114,17 +114,17 @@ export function HeaderBar() {
             onClick={() => void toggleDemoSpeedMode()}
             disabled={togglingSpeed || !state}
             aria-pressed={demoSpeed}
-            className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            className={`flex max-w-full items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-left text-[11px] sm:gap-2 sm:px-3 sm:text-xs font-semibold transition cursor-pointer ${
               demoSpeed
                 ? "border-amber-400 bg-amber-500/20 text-amber-300 shadow-sm shadow-amber-500/20"
                 : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500"
             }`}
             title="Toggle between 7-minute production timer and 15-second live stage judging timer"
           >
-            <Gauge className="h-3.5 w-3.5 text-amber-400" />
-            <span>Demo Speed Mode (15s Tourniquet Timer)</span>
+            <Gauge className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <span className="leading-tight">Demo Speed Mode (15s Tourniquet Timer)</span>
             <span
-              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                 demoSpeed
                   ? "bg-amber-400 text-slate-950"
                   : "bg-slate-800 text-slate-400"
